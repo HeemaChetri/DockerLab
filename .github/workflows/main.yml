@@ -1,3 +1,28 @@
-git add .
-git commit -m "Add Docker workflow"
-git push -u origin feature/DockerContainers
+name: Grafana Monitoring Validation
+
+on:
+  push:
+    branches:
+      - feature/grafana
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Validate Python scripts
+        run: |
+          python -m py_compile Grafana/grafanaSetup.py
+          python -m py_compile Grafana/generateLogs.py
+
+      - name: Verify Prometheus configuration file
+        run: test -f Prometheus/prometheus.yml
